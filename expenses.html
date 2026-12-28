@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chicago trip tab</title>
+<meta name="claude:search" content="A shared expense splitter for two families on one trip. Add an expense, pick who paid and how many people from each family shared it, and the page shows who owes whom. Also called a trip tab, bill splitter or group expense tracker. Clean light and dark look with a lake-blue accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow column, answer first (who owes whom), then add form, then the ledger. */
+:root{color-scheme:light;--bg:#f2f5f5;--card:#fff;--ink:#16252d;--mute:#5a6b74;--line:#d9e2e5;--lake:#176383;--on-lake:#fff;--brick:#b0412a;--ok:#2b7a4b;--wash:#e8f1f4;--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"DM Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1920;--card:#16262e;--ink:#e8eff2;--mute:#9aacb5;--line:#29404a;--lake:#58b6d8;--on-lake:#06222d;--brick:#f0937c;--ok:#76d29c;--wash:#1b3039}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1920;--card:#16262e;--ink:#e8eff2;--mute:#9aacb5;--line:#29404a;--lake:#58b6d8;--on-lake:#06222d;--brick:#f0937c;--ok:#76d29c;--wash:#1b3039}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lake);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main style="max-width:640px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top h1{font-size:28px;font-weight:800;letter-spacing:-.01em}
+.top p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.status{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--wash);color:var(--mute);white-space:nowrap}
+.status.on{color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+</style>
+<header class="top">
+  <div><p style="margin:0 0 4px;font-size:14px"><a href="./" style="color:var(--lake);font-weight:700">&larr; Agenda</a></p><h1>Chicago trip tab</h1><p>Dec 26 to 31, 2026. Add what you spend and see who owes whom.</p></div>
+  <span id="status" class="status" role="status">Checking…</span>
+</header>
+
+<style>
+.sum{display:flex;flex-direction:column;gap:14px}
+.sum .lead{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+.sum .lead small{display:block;font:500 13px var(--body);color:var(--mute);letter-spacing:0;margin-bottom:6px}
+.sum .lead.sq{color:var(--ok)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--wash);border-radius:12px;padding:12px;min-width:0}
+.tile b{display:block;font-size:14px;overflow-wrap:anywhere}
+.tile dl{margin:8px 0 0;display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13px;color:var(--mute)}
+.tile dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.tile dd.net{font-weight:700}
+.tile dd.pos{color:var(--ok)}.tile dd.neg{color:var(--brick)}
+.tot{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;min-height:44px}
+.btn.primary{background:var(--lake);color:var(--on-lake);border-color:var(--lake)}
+.btn.small{min-height:36px;padding:6px 10px;font-size:14px}
+</style>
+<section class="card sum" aria-live="polite">
+  <div id="lead" class="lead">…</div>
+  <div class="tiles">
+    <div class="tile"><b id="nmA">Joel's family</b><dl><dt>Paid</dt><dd id="paidA"></dd><dt>Share</dt><dd id="shareA"></dd><dt>Balance</dt><dd id="netA" class="net"></dd></dl></div>
+    <div class="tile"><b id="nmB">The Richards</b><dl><dt>Paid</dt><dd id="paidB"></dd><dt>Share</dt><dd id="shareB"></dd><dt>Balance</dt><dd id="netB" class="net"></dd></dl></div>
+  </div>
+  <div class="tot"><span id="count">0 expenses</span><span>Total <b id="total">$0.00</b></span></div>
+  <div class="btns"><button type="button" class="btn small" id="copy">Copy summary to send</button></div>
+  <label for="copybox" style="position:absolute;left:-9999px">Summary text</label>
+  <textarea id="copybox" readonly hidden rows="8" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--wash);color:var(--ink);font:13px/1.4 var(--body)"></textarea>
+</section>
+
+<style>
+.form{display:flex;flex-direction:column;gap:14px}
+.form h2{font-size:20px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld>label,.fld>legend{font-size:13px;font-weight:700;color:var(--mute)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.in{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);min-height:44px;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px;font-weight:700;cursor:pointer;background:var(--bg)}
+.seg input:checked+label{background:var(--lake);color:var(--on-lake);border-color:var(--lake)}
+.seg input:focus-visible+label{outline:3px solid var(--lake);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--wash);border-radius:99px;padding:5px 11px;font-size:13px;cursor:pointer;min-height:32px}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.err{color:var(--brick);font-size:14px;font-weight:700;margin:0;min-height:0}
+</style>
+<form id="form" class="card form" autocomplete="off">
+  <h2 id="formTitle">Add an expense</h2>
+  <div class="chips" aria-label="Quick fill">
+    <button type="button" class="chip" data-q="Deep dish dinner|Food">Deep dish dinner</button>
+    <button type="button" class="chip" data-q="Lunch|Food">Lunch</button>
+    <button type="button" class="chip" data-q="Rideshare|Getting around">Rideshare</button>
+    <button type="button" class="chip" data-q="Tickets|Tickets">Tickets</button>
+    <button type="button" class="chip" data-q="Dessert|Treats">Dessert</button>
+  </div>
+  <div class="row2">
+    <div class="fld"><label for="f-desc">What was it</label><input class="in" id="f-desc" type="text" maxlength="80" placeholder="Lou Malnati's"></div>
+    <div class="fld"><label for="f-amt">Amount ($)</label><input class="in" id="f-amt" type="text" inputmode="decimal" placeholder="86.40"></div>
+  </div>
+  <fieldset class="fld"><legend>Who paid</legend>
+    <div class="seg">
+      <input type="radio" name="payer" id="f-payA" value="A" checked><label for="f-payA" id="lblPayA">Joel's family</label>
+      <input type="radio" name="payer" id="f-payB" value="B"><label for="f-payB" id="lblPayB">The Richards</label>
+    </div>
+  </fieldset>
+  <fieldset class="fld"><legend>How many people shared it</legend>
+    <div class="row2">
+      <div class="fld"><label for="f-nA" id="lblNA">Joel's family</label><input class="in" id="f-nA" type="number" min="0" max="20" step="1" value="5" inputmode="numeric"></div>
+      <div class="fld"><label for="f-nB" id="lblNB">The Richards</label><input class="in" id="f-nB" type="number" min="0" max="20" step="1" value="5" inputmode="numeric"></div>
+    </div>
+    <div class="chips" style="margin-top:4px">
+      <button type="button" class="chip" id="qAll">Everyone</button>
+      <button type="button" class="chip" id="qA">Only <span id="qAn">us</span></button>
+      <button type="button" class="chip" id="qB">Only <span id="qBn">them</span></button>
+    </div>
+    <p class="hint" id="splitHint">Split by head count.</p>
+  </fieldset>
+  <div class="fld"><label for="f-cat">Category</label><select class="in" id="f-cat"></select></div>
+  <p class="err" id="msg" role="alert"></p>
+  <div class="btns"><button type="submit" class="btn primary" id="saveBtn">Add expense</button><button type="button" class="btn" id="cancelBtn" hidden>Cancel edit</button></div>
+</form>
+
+<style>
+.ledger{display:flex;flex-direction:column;gap:4px}
+.ledger h2{font-size:20px;margin-bottom:6px}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item .d{font-weight:700;overflow-wrap:anywhere}
+.item .m{grid-column:1;color:var(--mute);font-size:13px}
+.item .a{grid-row:1;grid-column:2;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.item .x{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}
+.empty{color:var(--mute);margin:0}
+.set summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36px;display:flex;align-items:center}
+.set .row2{margin-top:10px}
+</style>
+<section class="card ledger" aria-label="All expenses">
+  <h2>All expenses</h2>
+  <div id="list"></div>
+</section>
+
+<details class="card set">
+  <summary>Family names and head counts</summary>
+  <div class="row2">
+    <div class="fld"><label for="s-nameA">First family</label><input class="in" id="s-nameA" type="text" maxlength="30"></div>
+    <div class="fld"><label for="s-nameB">Second family</label><input class="in" id="s-nameB" type="text" maxlength="30"></div>
+    <div class="fld"><label for="s-sizeA">People in first family</label><input class="in" id="s-sizeA" type="number" min="1" max="20" inputmode="numeric"></div>
+    <div class="fld"><label for="s-sizeB">People in second family</label><input class="in" id="s-sizeB" type="number" min="1" max="20" inputmode="numeric"></div>
+  </div>
+  <p class="hint" style="margin-top:10px">Costs split by the number of people who shared each expense, so a Second City night for four counts four.</p>
+</details>
+
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var DEF={nameA:"Joel's family",nameB:"The Richards",sizeA:5,sizeB:5};
+  var CATS=["Food","Tickets","Getting around","Treats","Shopping","Other"];
+  var cfg=Object.assign({},DEF),expenses=[],db=null,editId=null;
+  function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+  function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  cfg=Object.assign({},DEF,lsGet('ctt.cfg',{}));
+  expenses=lsGet('ctt.exp',[]);
+
+  function money(c){var n=Math.round(c)/100;return (n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function valid(e){return e&&typeof e.id==='string'&&typeof e.amt==='number'&&(e.nA+e.nB)>0}
+  function nm(k){return k==='A'?cfg.nameA:cfg.nameB}
+  function setStatus(on){var s=$('status');s.textContent=on?'Shared':'This device only';s.className='status'+(on?' on':'');s.title=on?'Everyone with edit access sees changes right away.':'Not shared yet. Share this page from claude.ai so both families see the same list.'}
+
+  function calc(){
+    var r={paidA:0,paidB:0,shareA:0,shareB:0,total:0};
+    expenses.forEach(function(e){
+      var t=e.nA+e.nB;if(!t)return;
+      var sA=e.amt*e.nA/t,sB=e.amt-sA;
+      r.shareA+=sA;r.shareB+=sB;r.total+=e.amt;
+      if(e.payer==='A')r.paidA+=e.amt;else r.paidB+=e.amt;
+    });
+    r.netA=r.paidA-r.shareA;r.netB=r.paidB-r.shareB;return r;
+  }
+  function netCell(el,v){el.textContent=(v>0.5?'+':'')+money(v);el.className='net '+(v>0.5?'pos':v<-0.5?'neg':'')}
+  function leadText(r){
+    if(!expenses.length)return {t:'Nothing to split yet',sq:true,k:'Add the first expense below.'};
+    if(Math.abs(r.netA)<1)return {t:'All square',sq:true,k:'Nobody owes anything right now.'};
+    var owes=r.netA>0?cfg.nameB:cfg.nameA,gets=r.netA>0?cfg.nameA:cfg.nameB;
+    return {t:owes+' owes '+gets+' '+money(Math.abs(r.netA)),sq:false,k:'To settle up'};
+  }
+  function summaryText(){
+    var r=calc(),l=leadText(r),out=['Chicago trip tab',l.t,'',cfg.nameA+' paid '+money(r.paidA)+', share '+money(r.shareA),cfg.nameB+' paid '+money(r.paidB)+', share '+money(r.shareB),'Total '+money(r.total),''];
+    expenses.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(e){out.push('- '+e.desc+' '+money(e.amt)+' (paid by '+nm(e.payer)+', split '+e.nA+' + '+e.nB+')')});
+    return out.join('\n');
+  }
+
+  function render(){
+    var r=calc(),l=leadText(r);
+    var lead=$('lead');lead.textContent='';var sm=document.createElement('small');sm.textContent=l.k;lead.appendChild(sm);lead.appendChild(document.createTextNode(l.t));lead.className='lead'+(l.sq?' sq':'');
+    $('paidA').textContent=money(r.paidA);$('shareA').textContent=money(r.shareA);netCell($('netA'),r.netA);
+    $('paidB').textContent=money(r.paidB);$('shareB').textContent=money(r.shareB);netCell($('netB'),r.netB);
+    $('total').textContent=money(r.total);$('count').textContent=expenses.length+(expenses.length===1?' expense':' expenses');
+    var list=$('list');list.textContent='';
+    if(!expenses.length){var p=document.createElement('p');p.className='empty';p.textContent='No expenses yet. Add the first one above.';list.appendChild(p);return}
+    expenses.slice().sort(function(a,b){return b.ts-a.ts}).forEach(function(e){
+      var it=document.createElement('div');it.className='item';
+      var d=document.createElement('div');d.className='d';d.textContent=e.desc;
+      var a=document.createElement('div');a.className='a';a.textContent=money(e.amt);
+      var m=document.createElement('div');m.className='m';
+      m.textContent=e.cat+' · paid by '+nm(e.payer)+' · split '+e.nA+' + '+e.nB+' · '+new Date(e.ts).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      var x=document.createElement('div');x.className='x';
+      var be=document.createElement('button');be.type='button';be.className='btn small';be.textContent='Edit';be.addEventListener('click',function(){startEdit(e.id)});
+      var bd=document.createElement('button');bd.type='button';bd.className='btn small';bd.textContent='Delete';
+      bd.addEventListener('click',function(){
+        if(bd.dataset.armed){removeExpense(e.id)}else{bd.dataset.armed='1';bd.textContent='Tap again to delete';setTimeout(function(){if(bd.isConnected){delete bd.dataset.armed;bd.textContent='Delete'}},3500)}
+      });
+      x.appendChild(be);x.appendChild(bd);
+      it.appendChild(d);it.appendChild(a);it.appendChild(m);it.appendChild(x);list.appendChild(it);
+    });
+  }
+
+  function applyCfg(){
+    ['nmA','lblPayA','lblNA'].forEach(function(i){$(i).textContent=cfg.nameA});
+    ['nmB','lblPayB','lblNB'].forEach(function(i){$(i).textContent=cfg.nameB});
+    $('qAn').textContent=cfg.nameA;$('qBn').textContent=cfg.nameB;
+    var act=document.activeElement&&document.activeElement.id;
+    if(act!=='s-nameA')$('s-nameA').value=cfg.nameA;if(act!=='s-nameB')$('s-nameB').value=cfg.nameB;
+    if(act!=='s-sizeA')$('s-sizeA').value=cfg.sizeA;if(act!=='s-sizeB')$('s-sizeB').value=cfg.sizeB;
+  }
+  function updateHint(){
+    var a=parseInt($('f-nA').value,10)||0,b=parseInt($('f-nB').value,10)||0,amt=parseAmt($('f-amt').value);
+    var h=$('splitHint');
+    if(a+b<=0){h.textContent='At least one person has to share it.';return}
+    if(amt>0){var sa=amt*a/(a+b);h.textContent=cfg.nameA+' covers '+money(sa)+' and '+cfg.nameB+' covers '+money(amt-sa)+'.'}
+    else h.textContent='Split by head count.';
+  }
+  function parseAmt(s){var n=parseFloat(String(s).replace(/[$,\s]/g,''));return isFinite(n)&&n>0?Math.round(n*100):0}
+
+  function persistExp(e){
+    if(db){try{Promise.resolve(db.doc('expenses/'+e.id).set(e)).catch(function(){})}catch(x){}}
+    else lsSet('ctt.exp',expenses);
+  }
+  function saveExpense(e){
+    var i=expenses.findIndex(function(x){return x.id===e.id});
+    if(i>=0)expenses[i]=e;else expenses.push(e);
+    persistExp(e);render();
+  }
+  function removeExpense(id){
+    expenses=expenses.filter(function(x){return x.id!==id});
+    if(db){try{Promise.resolve(db.doc('expenses/'+id).delete()).catch(function(){})}catch(x){}}else lsSet('ctt.exp',expenses);
+    if(editId===id)resetForm();
+    render();
+  }
+  function saveCfg(){
+    if(db){try{Promise.resolve(db.doc('settings/config').set(cfg)).catch(function(){})}catch(x){}}else lsSet('ctt.cfg',cfg);
+    applyCfg();render();
+  }
+
+  function resetForm(){
+    editId=null;$('form').reset();
+    $('f-payA').checked=true;$('f-nA').value=cfg.sizeA;$('f-nB').value=cfg.sizeB;$('f-cat').value=CATS[0];
+    $('formTitle').textContent='Add an expense';$('saveBtn').textContent='Add expense';$('cancelBtn').hidden=true;$('msg').textContent='';
+    updateHint();
+  }
+  function startEdit(id){
+    var e=expenses.find(function(x){return x.id===id});if(!e)return;
+    editId=id;$('f-desc').value=e.desc;$('f-amt').value=(e.amt/100).toFixed(2);
+    (e.payer==='B'?$('f-payB'):$('f-payA')).checked=true;
+    $('f-nA').value=e.nA;$('f-nB').value=e.nB;$('f-cat').value=e.cat;
+    $('formTitle').textContent='Edit expense';$('saveBtn').textContent='Save changes';$('cancelBtn').hidden=false;$('msg').textContent='';
+    updateHint();$('form').scrollIntoView({behavior:'smooth',block:'start'});$('f-desc').focus();
+  }
+
+  // Build the category list
+  CATS.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;$('f-cat').appendChild(o)});
+  applyCfg();resetForm();render();setStatus(false);
+
+  $('form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var desc=$('f-desc').value.trim(),amt=parseAmt($('f-amt').value),nA=parseInt($('f-nA').value,10),nB=parseInt($('f-nB').value,10),msg=$('msg');
+    if(!desc){msg.textContent='Add a short description, like "Lunch".';$('f-desc').focus();return}
+    if(!amt){msg.textContent='Enter an amount greater than zero, like 86.40.';$('f-amt').focus();return}
+    if(!(nA>=0)||!(nB>=0)||nA+nB<1){msg.textContent='At least one person has to share the expense.';return}
+    var old=editId&&expenses.find(function(x){return x.id===editId});
+    var e={id:editId||('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),desc:desc,amt:amt,payer:$('f-payB').checked?'B':'A',nA:nA,nB:nB,cat:$('f-cat').value,ts:old?old.ts:Date.now()};
+    saveExpense(e);resetForm();
+  });
+  $('cancelBtn').addEventListener('click',resetForm);
+  ['f-amt','f-nA','f-nB'].forEach(function(i){$(i).addEventListener('input',updateHint)});
+  $('qAll').addEventListener('click',function(){$('f-nA').value=cfg.sizeA;$('f-nB').value=cfg.sizeB;updateHint()});
+  $('qA').addEventListener('click',function(){$('f-nA').value=cfg.sizeA;$('f-nB').value=0;updateHint()});
+  $('qB').addEventListener('click',function(){$('f-nA').value=0;$('f-nB').value=cfg.sizeB;updateHint()});
+  document.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('click',function(){
+    var p=b.dataset.q.split('|');$('f-desc').value=p[0];$('f-cat').value=p[1];$('f-amt').focus();
+  })});
+  ['s-nameA','s-nameB','s-sizeA','s-sizeB'].forEach(function(i){$(i).addEventListener('change',function(){
+    var nA=$('s-nameA').value.trim()||DEF.nameA,nB=$('s-nameB').value.trim()||DEF.nameB;
+    var sA=parseInt($('s-sizeA').value,10),sB=parseInt($('s-sizeB').value,10);
+    cfg={nameA:nA,nameB:nB,sizeA:sA>0?sA:cfg.sizeA,sizeB:sB>0?sB:cfg.sizeB};saveCfg();
+  })});
+  $('copy').addEventListener('click',function(){
+    var t=summaryText(),box=$('copybox');box.value=t;box.hidden=false;box.select();
+    try{navigator.clipboard.writeText(t).then(function(){$('copy').textContent='Copied'}).catch(function(){$('copy').textContent='Select and copy below'})}catch(e){$('copy').textContent='Select and copy below'}
+    setTimeout(function(){$('copy').textContent='Copy summary to send'},2500);
+  });
+
+  // Shared mode: light up when the database answers.
+  (async function(){
+    var timer=setTimeout(function(){setStatus(false)},10000);
+    try{
+      var d=window.claude&&await window.claude.use('db');
+      clearTimeout(timer);
+      if(!d){setStatus(false);return}
+      db=d;
+      d.collection('expenses').onSnapshot(function(s){
+        expenses=s.docs.map(function(x){return Object.assign({},x.data())}).filter(valid);
+        lsSet('ctt.exp',expenses);render();
+      },function(){});
+      d.doc('settings/config').onSnapshot(function(s){
+        if(s.exists){cfg=Object.assign({},DEF,s.data());lsSet('ctt.cfg',cfg);applyCfg();render();updateHint()}
+      },function(){});
+      setStatus(true);
+    }catch(e){clearTimeout(timer);setStatus(false)}
+  })();
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
-# Chicago trip tab
+# Chicago trip
 
-A small expense splitter for two families on one trip. Open index.html in a browser, or turn on GitHub Pages for this repo.
+- `index.html` is the day-by-day agenda.
+- `expenses.html` is a small expense splitter for the two families.
 
-On GitHub Pages each device keeps its own list (saved in the browser). Use Copy summary to send totals to the other family.
+Turn on GitHub Pages for this repo to get a link. Each device keeps its own expense list, so use Copy summary to send totals to the other family.
