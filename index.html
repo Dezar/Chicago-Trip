@@ -32,6 +32,7 @@ h1,h2{font-family:var(--display);text-wrap:balance;margin:0}a{color:var(--lake)}
   <h1>Chicago trip agenda</h1>
   <p>December 26 to 31, 2026. Two families, ten people. Times are plans, so check the notes.</p>
   <nav class="nav" aria-label="Pages"><a href="./" aria-current="page">Agenda</a><a href="expenses.html">Expenses</a></nav>
+  <label class="tog" for="cpToggle"><input type="checkbox" id="cpToggle" checked>Show what CityPASS would cover</label>
 </header>
 
 <style>
@@ -49,6 +50,10 @@ h1,h2{font-family:var(--display);text-wrap:balance;margin:0}a{color:var(--lake)}
 .slots span.n{display:block;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
 .pill{display:inline-block;font:700 11px var(--body);border-radius:99px;padding:2px 8px;margin-top:4px;border:1px solid currentColor}
 .pill.booked{color:var(--ok)}.pill.todo{color:var(--brick)}.pill.opt{color:var(--mute)}
+.pill.cp{color:var(--lake);margin-left:6px}
+body.nocp .pill.cp{display:none}
+.tog{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--lake)}
 @media (max-width:420px){.slots li{grid-template-columns:1fr}}
 </style>
 
@@ -66,32 +71,34 @@ h1,h2{font-family:var(--display);text-wrap:balance;margin:0}a{color:var(--lake)}
   <h2>Mon Dec 28</h2><p class="theme">Museum Campus and the Art Institute</p>
   <ul class="slots">
     <li><time>9:00 am</time><div><b>Head to the Museum Campus</b><span class="n">Rideshare (about 15 minutes) or the Red Line to Roosevelt, then the bus or a walk. Check a map app.</span></div></li>
-    <li><time>10:00 am</time><div><b>Shedd Aquarium</b><span class="n">About 2.5 hours. Timed tickets, cheaper bought ahead. Buy only from sheddaquarium.org.</span><span class="pill todo">Buy tickets</span></div></li>
+    <li><time>10:00 am</time><div><b>Shedd Aquarium</b><span class="n">About 2.5 hours. Timed tickets, cheaper bought ahead. Buy only from sheddaquarium.org.</span><span class="pill todo">Buy tickets</span><span class="pill cp">In CityPASS</span></div></li>
     <li><time>12:30 pm</time><div><b>Quick lunch</b><span class="n">At the Shedd or nearby.</span></div></li>
     <li><time>1:00 pm</time><div><b>Ride up Michigan Avenue</b><span class="n">About 1 mile to the Art Institute.</span></div></li>
-    <li><time>2:00 pm</time><div><b>Art Institute of Chicago</b><span class="n">Open 11 to 5 on Mondays, closed Tuesdays. Includes the Seurat from Ferris Bueller's Day Off.</span><span class="pill todo">Buy tickets</span></div></li>
+    <li><time>2:00 pm</time><div><b>Art Institute of Chicago</b><span class="n">Open 11 to 5 on Mondays, closed Tuesdays. Includes the Seurat from Ferris Bueller's Day Off.</span><span class="pill todo">Buy tickets</span><span class="pill cp">In CityPASS</span></div></li>
     <li><time>5:00 pm</time><div><b>The Bean and Millennium Park at dusk</b><span class="n">Cultural Center and its Tiffany dome are next door. Free.</span></div></li>
-    <li><time>Evening</time><div><b>Deep dish, or skating at Millennium Park</b><span class="n">The McCormick rink at the Bean has 90-minute sessions and needs an online reservation. The Maggie Daley ribbon is sold out.</span><span class="pill opt">Open</span></div></li>
+    <li><time>Evening</time><div><b>Deep dish dinner</b><span class="n">Skating is booked for Dec 30, so tonight is free for dinner or a show. The Goodman's A Christmas Carol is a few blocks from the hotel.</span><span class="pill opt">Open</span></div></li>
   </ul>
 </section>
 
 <section class="day" data-date="2026-12-29">
-  <h2>Tue Dec 29</h2><p class="theme">Architecture, views and Second City</p>
+  <h2>Tue Dec 29</h2><p class="theme">Wrigleyville, a city view and Second City</p>
   <ul class="slots">
-    <li><time>Morning</time><div><b>Chicago Architecture Center</b><span class="n">111 E Wacker. The giant city model and the 1-hour Landmark Lobbies tour. Check tour times.</span><span class="pill todo">Pick a tour time</span></div></li>
-    <li><time>Midday</time><div><b>Wicker Park shops and Myopic Books</b><span class="n">Blue Line to Damen. Shops open late, around 11 a.m. or noon.</span><span class="pill opt">Optional</span></div></li>
-    <li><time>3:30 pm</time><div><b>360 Chicago at sunset</b><span class="n">The Hancock view, with a drink.</span></div></li>
+    <li><time>10:00 am</time><div><b>Red Line north to Addison</b><span class="n">About 25 minutes from River North. Check a map app.</span></div></li>
+    <li><time>10:30 am</time><div><b>Wrigley Field walk-by and the Christkindlmarket</b><span class="n">The Wrigleyville market runs through Dec 31. Lunch in the neighborhood.</span><span class="pill opt">Bucket list</span></div></li>
+    <li><time>2:00 pm</time><div><b>Back downtown</b><span class="n">Swap: the Architecture Center tour (111 E Wacker, 1 hour) fits here if you skip Wrigleyville.</span></div></li>
+    <li><time>3:30 pm</time><div><b>360 Chicago at sunset</b><span class="n">The Hancock view, with a drink.</span><span class="pill todo">Buy tickets</span><span class="pill cp">In CityPASS</span></div></li>
     <li><time>5:30 pm</time><div><b>Dinner</b><span class="n">Deep dish near the hotel is the easy pick.</span><span class="pill todo">Reserve for ten</span></div></li>
     <li><time>8:00 pm</time><div><b>Second City</b><span class="n">Old Town. The Mainstage has an age rule, so check it for the younger kids.</span><span class="pill booked">Booked</span></div></li>
   </ul>
 </section>
 
 <section class="day" data-date="2026-12-30">
-  <h2>Wed Dec 30</h2><p class="theme">Field Museum and Wrigleyville</p>
+  <h2>Wed Dec 30</h2><p class="theme">Ice skating and the Field Museum</p>
   <ul class="slots">
-    <li><time>9:00 am</time><div><b>Field Museum</b><span class="n">About 3 hours. Buy tickets online ahead.</span><span class="pill todo">Buy tickets</span></div></li>
-    <li><time>Midday</time><div><b>Lunch, then the Red Line to Addison</b></div></li>
-    <li><time>Afternoon</time><div><b>Wrigley Field, the Christkindlmarket and skating</b><span class="n">Wrigley walk-by, then the market and the Gallagher Way rink next door ($8 to skate, $16 for rentals). Open through Dec 31.</span></div></li>
+    <li><time>10:30 am</time><div><b>Arrive at the Maggie Daley Park Ice Ribbon</b><span class="n">337 E Randolph, by the Bean. Check in a little early.</span></div></li>
+    <li><time>11:00 am</time><div><b>Ice skating, 11 a.m. to 1 p.m.</b><span class="n">Skate rental is included. Check that every skater has a ticket.</span><span class="pill booked">Booked</span></div></li>
+    <li><time>1:15 pm</time><div><b>Lunch</b><span class="n">Near the park, then ride south to the Museum Campus.</span></div></li>
+    <li><time>2:30 pm</time><div><b>Field Museum</b><span class="n">About 2.5 hours. Check the closing time and buy tickets online ahead.</span><span class="pill todo">Buy tickets</span><span class="pill cp">In CityPASS</span></div></li>
     <li><time>Evening</time><div><b>Open</b><span class="n">Bulls vs. Celtics at 7 p.m., A Christmas Carol at the Goodman, or a long deep dish dinner.</span><span class="pill opt">Decide</span></div></li>
   </ul>
 </section>
@@ -111,19 +118,36 @@ h1,h2{font-family:var(--display);text-wrap:balance;margin:0}a{color:var(--lake)}
   <h2>Still to book or decide</h2>
   <ul>
     <li>Shedd Aquarium tickets for today</li>
-    <li>Art Institute tickets</li>
-    <li>Architecture Center tour time on Dec 29</li>
+    <li>Art Institute tickets for today</li>
+    <li>360 Chicago tickets for Dec 29</li>
     <li>Field Museum tickets for Dec 30</li>
-    <li>A McCormick skating session, if you want one before Dec 30</li>
     <li>The evening of Dec 30</li>
     <li>Dinner reservations for ten</li>
   </ul>
+</section>
+<style>
+.cp-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.cp-card h2{font-size:19px;margin-bottom:8px}
+.cp-card p{margin:0 0 8px;font-size:15px}
+.cp-card ul{margin:0 0 8px;padding-left:20px}
+body.nocp .cp-card{display:none}
+</style>
+<section class="cp-card" aria-label="CityPASS coverage">
+  <h2>If you buy CityPASS</h2>
+  <p>Chicago CityPASS is $144 per person age 12 and up and $114 for ages 3 to 11. It covers five attractions over 9 days: the Shedd and Skydeck Chicago, plus three you choose.</p>
+  <p><b>Covered on this agenda:</b></p>
+  <ul><li>Shedd Aquarium (Dec 28)</li><li>Art Institute (Dec 28), as a choice</li><li>360 Chicago (Dec 29), as a choice</li><li>Field Museum (Dec 30), as a choice</li></ul>
+  <p><b>Not covered:</b> skating, Second City, Wrigley, the Architecture Center tour, the Bean and everything free.</p>
+  <p>Skydeck Chicago is the fifth attraction. It isn't on the agenda, so the pass pays off most if you add it.</p>
 </section>
 <p class="foot">Hours, prices and showtimes change, so confirm each one on the venue's own site before you go.</p>
 
 </main>
 <script>
 (function(){
+  var cb=document.getElementById('cpToggle');
+  function sync(){document.body.classList.toggle('nocp',!cb.checked)}
+  if(cb){cb.addEventListener('change',sync);sync()}
   var today;
   try{today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'})}catch(e){today=''}
   document.querySelectorAll('.day').forEach(function(d){
